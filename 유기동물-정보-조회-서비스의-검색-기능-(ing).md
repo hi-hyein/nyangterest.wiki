@@ -1,5 +1,6 @@
 ## 유기동물 정보 조회 서비스의 검색 기능 
 
+![Untitled Diagram](https://user-images.githubusercontent.com/2981954/77628989-b98f7c80-6f40-11ea-97d5-6616921d5a42.jpg)
 ![검색하기](https://user-images.githubusercontent.com/2981954/77226836-32728b00-6b73-11ea-990f-6f9c1fbe6347.png) 
 ### 1. 날짜 검색
 
