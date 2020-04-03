@@ -2,7 +2,7 @@
 
 ### 개요
 
-![검색하기](https://user-images.githubusercontent.com/2981954/77902543-e01b2380-7270-11ea-9771-719ae1c37128.png) 
+![검색하기](https://user-images.githubusercontent.com/2981954/77990676-76068b00-7311-11ea-8b34-d56394417a1b.png)
 
 * 유기묘 조회서비스의 검색기능은 유기동물 공공 api 데이터(이하 open api)에서 날짜별 품종별 검색어로 검색할 수 있도록 만드는 기능이다.
 
