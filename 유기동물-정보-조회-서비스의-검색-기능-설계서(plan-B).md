@@ -87,8 +87,8 @@
 * Front에서 시작일,종료일,한페이지결과수,품종을 Request Parameter로 url에 넣고 Get메소드로 요청을 하면 Back은 openAPI에서 JSON 데이터 중 아이템과 전체결과수를 받아서 Front에 전달해준다. 이를 Front가 화면에 보여준다.
 
 #### 데이터 구조
-//변경
-![Data structure](https://user-images.githubusercontent.com/2981954/77659528-15252e80-6f70-11ea-801f-4915ec2c680c.png)
+
+![Data structure](https://user-images.githubusercontent.com/2981954/80299545-388e0400-87d0-11ea-8eec-a8b4d82c5526.png)
 
 * Array in Array 구조 - 밖의 Array는 페이지번호(인덱스)이고 안의  Array는  한 페이지에 보여줄 유기묘 데이터 객체이다.
 
