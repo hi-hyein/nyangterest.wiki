@@ -1,5 +1,5 @@
 
-### Mysql 재설정시 hash 이슈
+### Mysql 재설정시 hash값 이슈
  
 
 ### 이슈발생
