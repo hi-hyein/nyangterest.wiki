@@ -71,7 +71,7 @@ sudo npm install -g npm
 </pre>
 
 
-1. yarn 설치
+5. yarn 설치
 
 <pre>sudo apt-get update && sudo apt-get install yarn</pre>
 
