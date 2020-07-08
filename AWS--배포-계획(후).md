@@ -99,7 +99,7 @@ notifications: # 성공 실패 여부 알림
 
 1. S3에 frontend 폴더를 build한 파일을 업로드하고 server.js에 경로를 연결할수 있는 방법이 있을거 같아서 찾아보았고 나와 같은 고민을 하는 사람이 있었다. 
 
-   s3-proxy(https://www.npmjs.com/package/s3-proxy)라는 라이브러리인데 사용자가 별로 많지 않아서 불안한 마음에 다른 방법을 더 찾아보기로 하였다.
+   [s3-proxy](https://www.npmjs.com/package/s3-proxy) 라는 라이브러리인데 사용자가 별로 많지 않아서 불안한 마음에 다른 방법을 더 찾아보기로 하였다.
 
 2. travis와 AWS CodeDeploy 조합이 괜찮은거 같아서 시도해보았으나 실패했다.
 
@@ -166,8 +166,8 @@ https://velog.io/@hwany/AWS-EC2-CodeDeploy-%EC%97%B0%EB%8F%99%ED%95%98%EA%B8%B0
    1. Travis or Jenkins
    2. elasticbeanstalk
 
-      * CI 지속석 통합
-      * CD 지속석 배포
+      * CI 지속적 통합
+      * CD 지속적 배포
 
 
 >3. 2 + nginx
