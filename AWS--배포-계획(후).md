@@ -10,22 +10,22 @@
 
 <pre>npm init -y</pre>
 
-3. git 초기화
+2. git 초기화
 
 <pre>git init</pre>
    
-4. 배포할 프로젝트 git clone하기
+3. 배포할 프로젝트 git clone하기
 
 <pre>git clone https://github.com/henyy1004/nyangterest.git</pre>
 
-5. root, frontend, backand 각각 npm , yarn 설치
+4. root, frontend, backand 각각 npm , yarn 설치
 
-6. backend 폴더로 이동후  git에서 제외된 보안파일(.env, database) 생성 후 내용 추가 후 저장
+5. backend 폴더로 이동후  git에서 제외된 보안파일(.env, database) 생성 후 내용 추가 후 저장
    
 <pre>nano .env</pre>
-<pre>nano .db.json</pre>
+<pre>nano  db.json</pre>
 
-7. packages.json에 내용 추가 (/backend)
+6. packages.json에 내용 추가 (/backend)
 
 * 프로덕트 환경일때는 80번 포트를 실행시키고 pm2 클러스터모드 로 서버를 관리하는 스크립트 추가 (뒤에 -i를 붙이면 클러스터 모드로 실행하고 node에서만 사용할 수 있고 프로세스가 여러 인스턴스에서 자동으로 분기되므로 구성이 0 인 프로세스 관리에 좋다고 한다.)
    
@@ -34,7 +34,7 @@
 
 ```   
 
-8. sever.js에 production 환경시 내용 추가
+7. sever.js에 production 환경시 내용 추가
 
 ```javascript
 // production
@@ -48,13 +48,13 @@ app.get("/", (req, res) => {
 });
 
 ```
-9. 프로젝트의 root로 와서 yarn dev로 프로젝트 실행 
+8. 프로젝트의 root로 와서 yarn dev로 프로젝트 실행 
 
-10. frontend 폴더로 이동 후 build 실행 
+9. frontend 폴더로 이동 후 build 실행 
 
 <pre>yarn build</pre>
 
-11. http://ec2-15-165-204-128.ap-northeast-2.compute.amazonaws.com 접속 확인 
+10. http://ec2-15-165-204-128.ap-northeast-2.compute.amazonaws.com 접속 확인 
 
 
 ### 배포 (자동)
