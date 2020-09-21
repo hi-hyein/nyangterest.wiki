@@ -86,8 +86,6 @@ oAuth3.0에 대한 이야기는 있지만 많이 보급되진 않은 것 같다.
 2. refresh token 만료되면 로그아웃 처리 필요
 ```
 
-- 로그아웃시/토큰 취소,삭제시 주의할 부분 : Access token이 유효할 때 로그아웃/삭제처리가 되니 먼저 Access token이 유효한지 검사한 후 로그아웃/삭제할 것
-
 ### 1. Google
 #### 토큰 만료시간
 | Acess Token    | Refresh Token                              |
@@ -213,3 +211,6 @@ refresh.requestNewAccessToken('facebook', 'some_refresh_token', function(err, ac
 | expires_in        | integer | 접근 토큰의 유효 기간(초 단위)                                           |
 | error             | string  | 에러 코드                                                                |
 | error_description | string  | 에러 메시지                                                              |
+
+## 로그아웃
+Access token이 유효할 때 로그아웃/삭제처리가 되니 먼저 Access token이 유효한지 검사한 후 로그아웃/삭제할 것
