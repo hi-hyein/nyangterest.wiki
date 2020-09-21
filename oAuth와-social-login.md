@@ -86,6 +86,8 @@ oAuth3.0에 대한 이야기는 있지만 많이 보급되진 않은 것 같다.
 2. refresh token 만료되면 로그아웃 처리 필요
 ```
 
+- 로그아웃시 주의할 부분 : Access token이 유효할 때 삭제처리가 되니 먼저 Access token이 유효한지 검사한 후 삭제할 것
+
 ### 1. Google
 #### 토큰 만료시간
 | Acess Token    | Refresh Token                              |
