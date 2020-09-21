@@ -31,7 +31,7 @@ oAuth3.0에 대한 이야기는 있지만 많이 보급되진 않은 것 같다.
 -   클라이언트는 access token을 session에 저장하여 인증 서비스를 이용한다.
 -   access token의 유효시간이 끝나면 refresh token을 resource serve(authorization server)로 보내 access token을 재발급 받는다.
 
-### 작업진행
+### 작업진행(passport google)
 
 -   `구글 클라우드 플랫폼 > api및 서비스 > 사용자 인증 정보` 에서 정보를 등록하고 계정,시크릿 코드를 발급받는다.
 -   발급받은 계정을 사용하여 passport의 `Authentication strategies` 설정을 한다.
@@ -60,3 +60,154 @@ oAuth3.0에 대한 이야기는 있지만 많이 보급되진 않은 것 같다.
 
 위와 같은 보안 취약점에 대응하려면 아래 이미지처럼 단계별로 검증을 확실히 해야한다.
 ![대응 방법](https://image.toast.com/aaaadh/alpha/2017/techblog/5%282%29.png)
+
+## FLOW
+- 사용자가 소셜 로그인 시도
+- DB > nyang_memeber table에서 email로 data filtering
+- 중복된 계정(email)이 있다면 
+  - DB > snsName filed로 data filtering
+  - snsName filed가 null값이라면
+    - 일반 로그인 로직으로 로그인 처리
+  - snsName filed가 null값이 아니라면
+    - 소셜 로그인 로직으로 로그인 처리
+- 계정(email)이 없다면
+  - DB > snsName , xpireDate filed에 정보 저장
+  - 소셜 로그인 로직으로 로그인 처리
+
+## 로그인 후 access token 처리
+- oAuth2.0의 인증 방식의 특징은 access token과 refresh token을 사용하여 인증한다는 것
+- access token과 refresh token은 인증성공시 동시에 발급되고, 만료시간이 정해져있다.
+- access token의 만료시간은 짧고 refresh token은 길다.
+- access token이 만료되면 refresh token을 사용하여 access token을 갱신해야됨
+
+따라서
+```
+1. access token이 만료시 갱신해주는 로직 필요
+2. refresh token 만료되면 로그아웃 처리 필요
+```
+
+### 1. Google
+#### 토큰 만료시간
+| Acess Token    | Refresh Token                              |
+|----------------|--------------------------------------------|
+| 1시간 (3600초) | 만료시간이 따로 없고 만료되는 상황은 있다. |
+
+##### Refresh Token이 만료되는 경우
+* 사용자가 앱의 액세스를 취소
+* 새로 고침 토큰이 6 개월 동안 사용되지 않았을 경우
+* 사용자가 비밀번호를 변경했으며 새로 고침 토큰에 Gmail 범위가 포함되어 있을 경우
+* 사용자 계정이 허용 된 (라이브) 새로 고침 토큰의 최대 수를 초과했을 경우
+#### 토큰 갱신 방법
+#### 1. passport-oauth2-refresh 모듈 사용
+```javascript
+const passport = require('passport');
+const refresh = require('passport-oauth2-refresh');
+const GoogleStrategy = require("passport-google-oauth20").Strategy;
+ 
+const strategy = new GoogleStrategy({
+  clientID: GOOGLE_APP_ID,
+  clientSecret: GOOGLE_APP_SECRET,
+  callbackURL: "http://www.example.com/auth/google/callback"
+},
+function(accessToken, refreshToken, profile, done) {
+  // Make sure you store the refreshToken somewhere!
+  User.findOrCreate(..., function(err, user) {
+    if (err) { return done(err); }
+    done(null, user);
+  });
+});
+ 
+passport.use(strategy);
+refresh.use(strategy);
+```
+```javascript
+refresh.requestNewAccessToken('facebook', 'some_refresh_token', function(err, accessToken, refreshToken) {
+  // You have a new access token, store it in the user object,
+  // or use it to make a new request.
+  // `refreshToken` may or may not exist, depending on the strategy you are using.
+  // You probably don't need it anyway, as according to the OAuth 2.0 spec,
+  // it should be the same as the initial refresh token.
+ 
+});
+```
+#### 2. API
+- 메서드 : GET / POST
+- 요청 URL : https://oauth2.googleapis.com/token
+- 출력 포맷 : json
+- 파라미터 : 
+
+| Name          | Type    | Description                               |
+|---------------|---------|-------------------------------------------|
+| client_id     | string  | API 콘솔 에서 얻은 클라이언트 ID 입니다.  |
+| client_secret | string  | API 콘솔 에서 얻은 클라이언트 암호 입니다 |
+| grant_type    | integer | refresh_token                             |
+| refresh_token | string  | 인증에 성공하고 발급받은 갱신 토큰        |
+- 응답 : 
+
+| Name              | Type    | Description                                                              |
+|-------------------|---------|--------------------------------------------------------------------------|
+| access_token      | string  | 접근 토큰, 발급 후 expires_in 파라미터에 설정된 시간(초)이 지나면 만료됨 |
+| token_type        | string  | 접근 토큰의 타입으로 Bearer와 MAC의 두 가지를 지원                       |
+| expires_in        | integer | 접근 토큰의 유효 기간(초 단위)                                           |
+| scope        | string | 애플리케이션이 사용자를 대신하여 액세스 할 수있는 리소스를 식별하는 공백으로 구분 된 범위 목록                                 |
+
+
+### 2. 카카오
+#### 토큰 만료시간
+| Acess Token    | Refresh Token                              |
+|----------------|--------------------------------------------|
+| 2시간 (7200초) | 2개월 (만료가 1개월 남았을 때 access token이 갱신되면 둘다 재갱신된다) |
+
+#### 갱신 방법
+#### API
+- 메서드 : GET / POST
+- 요청 URL : https://kauth.kakao.com/oauth/token
+- 출력 포맷 : json
+- 파라미터 : 
+
+| Name          | Type   | Description                                                                                                                      | Required |
+|---------------|--------|----------------------------------------------------------------------------------------------------------------------------------|----------|
+| grant_type    | String | "authorization_code"로 고정                                                                                                      | O        |
+| client_id     | String | 앱 생성 시 발급 받은 REST API                                                                                                    | O        |
+| redirect_uri  | String | 인증 코드가 리다이렉트된 URI                                                                                                     | O        |
+| code          | String | 인증 코드 받기 요청으로 얻은 인증 코드                                                                                           | O        |
+| client_secret | String | 토큰 발급 시, 보안을 강화하기 위해 추가 확인하는 코드  [내 애플리케이션] > [보안]에서 설정 가능  ON 상태인 경우 필수 설정해야 함 | X        |
+- 응답 : 
+
+| Name                     | Type    | Description                                                               |
+|--------------------------|---------|---------------------------------------------------------------------------|
+| token_type               | String  | 토큰 타입, "bearer"로 고정                                                |
+| access_token             | String  | 사용자 액세스 토큰 값                                                     |
+| expires_in               | Integer | 액세스 토큰 만료 시간(초)                                                 |
+| refresh_token            | String  | 인증에 성공하고 발급받은 갱신 토큰                                                 |
+| refresh_token_expires_in | Integer | 리프레시 토큰 만료 시간(초)                                               |
+| scope                    | String  | 인증된 사용자의 정보 조회 권한 범위  범위가 여러 개일 경우, 공백으로 구분 |
+
+### 3. 네이버
+#### 토큰 만료시간
+| Acess Token    | Refresh Token                              |
+|----------------|--------------------------------------------|
+| 1시간 (3600초) | ???????? |
+
+#### 갱신 방법
+#### API
+- 메서드 : GET / POST
+- 요청 URL : https://nid.naver.com/oauth2.0/token
+- 출력 포맷 : json
+- 파라미터 : 
+
+| Name    | Type   | Required | Description                                                     |
+|---------------|--------|----------|-----------------------------------------------------------------|
+| grant_type    | string | Y        | refresh_token                                                   |
+| client_id     | string | Y        | 애플리케이션 등록 시 발급받은 Client ID 값                      |
+| client_secret | string |     Y    | 애플리케이션 등록 시 발급받은 Client secret 값                  |
+| refresh_token | string |     Y    | 네이버 사용자 인증에 성공하고 발급받은 갱신 토큰(refresh token) |
+- 응답 : 
+
+| Name              | Type    | Description                                                              |
+|-------------------|---------|--------------------------------------------------------------------------|
+| access_token      | string  | 접근 토큰, 발급 후 expires_in 파라미터에 설정된 시간(초)이 지나면 만료됨 |
+| token_type        | string  | 접근 토큰의 타입으로 Bearer와 MAC의 두 가지를 지원                       |
+| expires_in        | integer | 접근 토큰의 유효 기간(초 단위)                                           |
+| error             | string  | 에러 코드                                                                |
+| error_description | string  | 에러 메시지                                                              |
